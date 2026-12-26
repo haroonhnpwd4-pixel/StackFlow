@@ -43,6 +43,37 @@ def get_async_engine():
 
 
 @lru_cache
+def get_dm_async_engine():
+    settings = get_settings()
+    database_url_value = settings.dm_database_url or settings.database_url
+
+    if not database_url_value:
+        raise DatabaseConfigurationError(
+            "DEVNEXUS_DM_DATABASE_URL or DEVNEXUS_DATABASE_URL is required."
+        )
+
+    parsed_url = urlparse(database_url_value)
+    if not parsed_url.hostname or not parsed_url.port:
+        raise DatabaseConfigurationError(
+            "DEVNEXUS_DM_DATABASE_URL must include a valid host and port."
+        )
+
+    try:
+        from sqlalchemy.engine import make_url
+        from sqlalchemy.ext.asyncio import create_async_engine
+    except ImportError as exc:
+        raise DatabaseConfigurationError(
+            "Install database dependencies with: python -m pip install sqlalchemy asyncpg"
+        ) from exc
+
+    database_url = make_url(database_url_value)
+    if database_url.drivername == "postgresql":
+        database_url = database_url.set(drivername="postgresql+asyncpg")
+
+    return create_async_engine(database_url, pool_pre_ping=True)
+
+
+@lru_cache
 def get_session_factory():
     try:
         from sqlalchemy.ext.asyncio import async_sessionmaker
@@ -57,8 +88,30 @@ def get_session_factory():
     )
 
 
+@lru_cache
+def get_dm_session_factory():
+    try:
+        from sqlalchemy.ext.asyncio import async_sessionmaker
+    except ImportError as exc:
+        raise DatabaseConfigurationError(
+            "Install database dependencies with: python -m pip install sqlalchemy asyncpg"
+        ) from exc
+
+    return async_sessionmaker(
+        bind=get_dm_async_engine(),
+        expire_on_commit=False,
+    )
+
+
 async def get_db_session() -> AsyncGenerator:
     session_factory = get_session_factory()
+
+    async with session_factory() as session:
+        yield session
+
+
+async def get_dm_db_session() -> AsyncGenerator:
+    session_factory = get_dm_session_factory()
 
     async with session_factory() as session:
         yield session

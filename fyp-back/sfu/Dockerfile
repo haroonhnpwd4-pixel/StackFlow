@@ -4,6 +4,7 @@ WORKDIR /app
 
 COPY --chown=node:node package.json package-lock.json ./
 RUN chown node:node /app
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-pip build-essential && ln -sf $(which python3) /usr/local/bin/python && rm -rf /var/lib/apt/lists/*
 USER node
 RUN npm ci --omit=dev
 

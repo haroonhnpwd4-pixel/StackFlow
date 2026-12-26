@@ -10,6 +10,8 @@ import MeetingSummaries from '../pages/MeetingSummaries.jsx'
 import Profile from '../pages/Profile.jsx'
 import RagChat from '../pages/RagChat.jsx'
 import Register from '../pages/Register.jsx'
+import ResetPassword from '../pages/ResetPassword.jsx'
+import VerifyEmail from '../pages/VerifyEmail.jsx'
 import ProtectedRoute from './ProtectedRoute.jsx'
 
 function AppRoutes() {
@@ -18,6 +20,8 @@ function AppRoutes() {
       <Route path="/" element={<Home />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path="/verify-email" element={<VerifyEmail />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route
         element={
           <ProtectedRoute>

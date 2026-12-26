@@ -425,7 +425,7 @@ function ChatBoard() {
     <section className="page-stack chat-page">
       <header className="page-header workspace-page-hero">
         <div>
-          <span className="eyebrow">TriFlow</span>
+          <span className="eyebrow">StackFlow</span>
           <h1>AI chat workspace</h1>
           <p>Keep conversations, model choices, and AI responses together in one focused board.</p>
         </div>
@@ -599,7 +599,7 @@ function ChatBoard() {
             ) : messages.length === 0 ? (
               <div className="chat-empty">
                 <Bot size={42} />
-                <h2>Start a conversation with TriFlow AI.</h2>
+                <h2>Start a conversation with StackFlow AI.</h2>
                 <p>
                   Use Ollama locally, or select OpenAI or Gemini when its API key is configured in your backend.
                 </p>

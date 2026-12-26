@@ -8,7 +8,7 @@ BACKEND_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 
 class Settings(BaseSettings):
-    app_name: str = "TriFlow API"
+    app_name: str = "StackFlow API"
     app_version: str = "0.1.0"
     api_prefix: str = "/api/v1"
     environment: str = "development"
@@ -17,6 +17,7 @@ class Settings(BaseSettings):
     supabase_anon_key: str | None = None
     supabase_service_role_key: str | None = None
     database_url: str | None = None
+    dm_database_url: str | None = None
     jwt_secret_key: str = "change-this-dev-secret-minimum-32-characters"
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
@@ -39,6 +40,7 @@ class Settings(BaseSettings):
     meeting_transcription_model: str = "small"
     meeting_transcription_device: str = "cpu"
     meeting_transcription_compute_type: str = "int8"
+    frontend_url: str = "http://localhost:5173"
 
     model_config = SettingsConfigDict(
         env_file=BACKEND_ENV_FILE,

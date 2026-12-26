@@ -16,6 +16,8 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { MessageCircle } from 'lucide-react'
+import DmPopup from '../dm/DmPopup.jsx'
 import { useAuth } from '../../context/useAuth.js'
 
 const navItems = [
@@ -57,7 +59,9 @@ function AppLayout() {
   const [mobileNavOpen, setMobileNavOpen] = useState(false)
   const [sidebarExpanded, setSidebarExpanded] = useState(false)
   const [theme, setTheme] = useState(() => localStorage.getItem('devnexus_theme') || 'light')
-  const [avatar, setAvatar] = useState(() => localStorage.getItem('devnexus_avatar') || '')
+  const [avatar, setAvatar] = useState(user?.profile_picture || '')
+  const [dmOpen, setDmOpen] = useState(false)
+  const [dmUnreadCount, setDmUnreadCount] = useState(0)
 
   const handleLogout = () => {
     logout()
@@ -70,7 +74,7 @@ function AppLayout() {
 
   useEffect(() => {
     const syncAvatar = () => {
-      setAvatar(localStorage.getItem('devnexus_avatar') || '')
+      setAvatar(user?.profile_picture || '')
     }
 
     window.addEventListener('devnexus-avatar', syncAvatar)
@@ -80,7 +84,7 @@ function AppLayout() {
       window.removeEventListener('devnexus-avatar', syncAvatar)
       window.removeEventListener('storage', syncAvatar)
     }
-  }, [])
+  }, [user?.profile_picture])
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -111,7 +115,7 @@ function AppLayout() {
             <Bot size={22} />
           </div>
           <div>
-            <strong>TriFlow</strong>
+            <strong>StackFlow</strong>
             <span>AI Chat Board</span>
           </div>
         </div>
@@ -163,7 +167,7 @@ function AppLayout() {
               )}
             </div>
             <div className="user-meta">
-              <strong>{user?.name || 'TriFlow user'}</strong>
+              <strong>{user?.name || 'StackFlow user'}</strong>
               <span>{user?.email || 'Signed in'}</span>
             </div>
           </button>
@@ -184,6 +188,28 @@ function AppLayout() {
       )}
 
       <div className="workspace-main">
+        <DmPopup
+          onClose={() => setDmOpen(false)}
+          onUnreadCountChange={setDmUnreadCount}
+          open={dmOpen}
+        />
+
+        <button
+          aria-label={dmOpen ? 'Close direct messages' : 'Open direct messages'}
+          aria-expanded={dmOpen}
+          className={`dm-launch-button ${dmOpen ? 'is-open' : ''}`}
+          onClick={() => setDmOpen((current) => !current)}
+          title="Direct messages"
+          type="button"
+        >
+          <MessageCircle size={22} />
+          {dmUnreadCount > 0 && (
+            <span className="dm-notification-badge">
+              {dmUnreadCount > 99 ? '99+' : dmUnreadCount}
+            </span>
+          )}
+        </button>
+
         <button
           aria-label={mobileNavOpen ? 'Close navigation' : 'Open navigation'}
           className="icon-button mobile-menu-button"

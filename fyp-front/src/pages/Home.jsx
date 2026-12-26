@@ -17,7 +17,7 @@ function Home() {
     <main className="home-page">
       <section className="home-hero">
         <div>
-          <span className="eyebrow">TriFlow</span>
+          <span className="eyebrow">StackFlow</span>
           <h1>Your AI workspace for chats, files, and document answers.</h1>
           <p>
             Sign in to manage conversations, upload documents, generate embeddings,
@@ -44,7 +44,7 @@ function Home() {
           </div>
         </div>
 
-        <div className="home-preview" aria-label="TriFlow feature preview">
+        <div className="home-preview" aria-label="StackFlow feature preview">
           <article>
             <MessageSquareText size={22} />
             <strong>AI Chat</strong>

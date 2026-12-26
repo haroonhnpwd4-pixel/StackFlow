@@ -1,6 +1,6 @@
-# TriFlow Backend
+# StackFlow Backend
 
-FastAPI backend for TriFlow. It supports JWT authentication, conversation history, file uploads, document processing, RAG document Q&A, Ollama/OpenAI/Gemini/DeepSeek chat, blog generation, social post generation, and learning plan generation.
+FastAPI backend for StackFlow. It supports JWT authentication, conversation history, file uploads, document processing, RAG document Q&A, Ollama/OpenAI/Gemini/DeepSeek chat, blog generation, social post generation, and learning plan generation.
 
 ## Features
 
@@ -119,7 +119,7 @@ Open `.env` and fill in your real values.
 Example:
 
 ```env
-DEVNEXUS_APP_NAME="TriFlow API"
+DEVNEXUS_APP_NAME="StackFlow API"
 DEVNEXUS_APP_VERSION="0.1.0"
 DEVNEXUS_API_PREFIX="/api/v1"
 DEVNEXUS_ENVIRONMENT="development"
@@ -208,6 +208,20 @@ Open Supabase SQL Editor and run:
 ```
 
 The full SQL is available in `database/schema.sql`.
+
+For an existing database created from an older schema, run
+`database/migrations/001_users_auth_columns.sql` in the Supabase SQL Editor
+before restarting the API. This adds the authentication columns expected by
+the current backend.
+
+To add the direct-message tables to an existing database, run
+`database/migrations/003_dm_system.sql` in the Supabase SQL Editor.
+
+To add file attachments and voice-message metadata to an existing DM database,
+run `database/migrations/004_dm_media.sql`.
+
+To add Slack-style channels to an existing database, run
+`database/migrations/005_channels.sql`.
 
 It creates:
 

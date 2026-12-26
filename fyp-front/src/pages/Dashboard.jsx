@@ -32,7 +32,7 @@ function Dashboard() {
     <section className="page-stack dashboard-page">
       <section className="dashboard-hero">
         <div>
-          <span className="eyebrow">TriFlow</span>
+          <span className="eyebrow">StackFlow</span>
           <h1>Build, chat, upload, and learn with your AI workspace.</h1>
         </div>
       </section>

@@ -1,11 +1,13 @@
 from fastapi import APIRouter
 
-from app.api.routes import ai, auth, conversations, documents, files, health, meetings, messages, rag
+from app.api.routes import ai, auth, channels, conversations, dm, documents, files, health, meetings, messages, rag
 
 api_router = APIRouter()
 api_router.include_router(ai.router)
 api_router.include_router(auth.router)
+api_router.include_router(channels.router)
 api_router.include_router(conversations.router)
+api_router.include_router(dm.router)
 api_router.include_router(documents.router)
 api_router.include_router(files.router)
 api_router.include_router(messages.router)

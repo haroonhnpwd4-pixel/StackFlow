@@ -1,0 +1,19 @@
+[deploy]
+  pullRequestPreviewsEnabled = false
+
+[[services]]
+  name = "stackflow-backend"
+  rootDirectory = "fyp-back"
+  dockerfile = "Dockerfile"
+  port = 8001
+  healthcheckPath = "/api/v1/health"
+  healthcheckTimeout = 300
+  healthcheckInterval = 30
+  restartPolicyType = "always"
+
+[[services]]
+  name = "stackflow-sfu"
+  rootDirectory = "fyp-back/sfu"
+  dockerfile = "Dockerfile"
+  port = 8001
+  restartPolicyType = "always"

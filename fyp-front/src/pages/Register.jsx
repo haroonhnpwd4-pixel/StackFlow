@@ -39,6 +39,7 @@ function Register() {
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
+  const [emailSent, setEmailSent] = useState(false)
 
   if (initializing) {
     return <LoadingScreen />
@@ -61,8 +62,12 @@ function Register() {
     setSubmitting(true)
 
     try {
-      await register(form)
-      navigate('/dashboard', { replace: true })
+      const response = await register(form)
+      if (response.confirmation_required) {
+        setEmailSent(true)
+      } else {
+        navigate('/dashboard', { replace: true })
+      }
     } catch (caughtError) {
       setError(getErrorMessage(caughtError))
     } finally {
@@ -72,89 +77,125 @@ function Register() {
 
   return (
     <main className="auth-page">
-      <section className="auth-panel" aria-labelledby="register-title">
-        <span className="eyebrow">Create account</span>
-        <h1 id="register-title">Register</h1>
-        <p>Create a secure account for your TriFlow AI workspace.</p>
+      {emailSent ? (
+        <section className="auth-panel" aria-labelledby="verify-heading">
+          <span className="eyebrow">Check your inbox</span>
+          <h1 id="verify-heading">Verify your email</h1>
+          <p>
+            We sent a verification link to <strong>{form.email}</strong>. Open your
+            email and click the link to activate your account, then sign in.
+          </p>
 
-        <ToastMessage message={error} onClose={() => setError('')} />
+          <ToastMessage message={error} onClose={() => setError('')} />
 
-        <form className="auth-form" onSubmit={handleSubmit}>
-          <div>
-            <label className="form-label" htmlFor="name">
-              Name
-            </label>
-            <input
-              autoComplete="name"
-              className="form-control"
-              id="name"
-              maxLength={100}
-              minLength={2}
-              name="name"
-              onChange={handleChange}
-              placeholder="user"
-              required
-              type="text"
-              value={form.name}
-            />
-          </div>
-
-          <div>
-            <label className="form-label" htmlFor="email">
-              Email
-            </label>
-            <input
-              autoComplete="email"
-              className="form-control"
-              id="email"
-              name="email"
-              onChange={handleChange}
-              placeholder="user@example.com"
-              required
-              type="email"
-              value={form.email}
-            />
-          </div>
-
-          <div>
-            <label className="form-label" htmlFor="password">
-              Password
-            </label>
-            <div className="password-field">
-              <input
-                autoComplete="new-password"
-                className="form-control"
-                id="password"
-                maxLength={128}
-                minLength={8}
-                name="password"
-                onChange={handleChange}
-                placeholder="password123"
-                required
-                type={showPassword ? 'text' : 'password'}
-                value={form.password}
-              />
-              <button
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="password-toggle"
-                onClick={() => setShowPassword((current) => !current)}
-                type="button"
-              >
-                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
-
-          <button className="btn btn-primary w-100" disabled={submitting} type="submit">
-            <UserPlus size={18} />
-            {submitting ? 'Creating account...' : 'Create account'}
+          <button
+            className="btn btn-primary w-100"
+            onClick={() => navigate('/login', { replace: true })}
+            type="button"
+          >
+            Go to sign in
           </button>
-        </form>
 
-        <p className="auth-switch">
-          Already registered? <Link to="/login">Sign in</Link>
-        </p>
-      </section>
+          {error && (
+            <button
+              className="btn btn-outline w-100"
+              style={{ marginTop: '0.5rem' }}
+              onClick={() => setEmailSent(false)}
+              type="button"
+            >
+              Try again
+            </button>
+          )}
+
+          <p className="auth-switch">
+            Already registered? <Link to="/login">Sign in</Link>
+          </p>
+        </section>
+      ) : (
+        <section className="auth-panel" aria-labelledby="register-title">
+          <span className="eyebrow">Create account</span>
+          <h1 id="register-title">Register</h1>
+          <p>Create a secure account for your StackFlow AI workspace.</p>
+
+          <ToastMessage message={error} onClose={() => setError('')} />
+
+          <form className="auth-form" onSubmit={handleSubmit}>
+            <div>
+              <label className="form-label" htmlFor="name">
+                Username
+              </label>
+              <input
+                autoComplete="name"
+                className="form-control"
+                id="name"
+                maxLength={100}
+                minLength={2}
+                name="name"
+                onChange={handleChange}
+                placeholder="username"
+                required
+                type="text"
+                value={form.name}
+              />
+            </div>
+
+            <div>
+              <label className="form-label" htmlFor="email">
+                Email
+              </label>
+              <input
+                autoComplete="email"
+                className="form-control"
+                id="email"
+                name="email"
+                onChange={handleChange}
+                placeholder="user@example.com"
+                required
+                type="email"
+                value={form.email}
+              />
+            </div>
+
+            <div>
+              <label className="form-label" htmlFor="password">
+                Password
+              </label>
+              <div className="password-field">
+                <input
+                  autoComplete="new-password"
+                  className="form-control"
+                  id="password"
+                  maxLength={128}
+                  minLength={8}
+                  name="password"
+                  onChange={handleChange}
+                  placeholder="password123"
+                  required
+                  type={showPassword ? 'text' : 'password'}
+                  value={form.password}
+                />
+                <button
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="password-toggle"
+                  onClick={() => setShowPassword((current) => !current)}
+                  type="button"
+                >
+                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                </button>
+              </div>
+            </div>
+
+            <button className="btn btn-primary w-100" disabled={submitting} type="submit">
+              <UserPlus size={18} />
+              {submitting ? 'Creating account...' : 'Create account'}
+            </button>
+          </form>
+
+          <p className="auth-switch">
+            Already registered? <Link to="/login">Sign in</Link>
+          </p>
+        </section>
+      )}
     </main>
   )
 }

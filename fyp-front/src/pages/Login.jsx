@@ -70,6 +70,10 @@ function Login() {
       await login(form)
       navigate(from, { replace: true })
     } catch (caughtError) {
+      if (caughtError.response?.status === 403) {
+        navigate('/verify-email', { replace: true })
+        return
+      }
       setError(getErrorMessage(caughtError))
     } finally {
       setSubmitting(false)
@@ -116,17 +120,17 @@ function Login() {
         <form className="auth-form" onSubmit={handleSubmit}>
           <div>
             <label className="form-label" htmlFor="email">
-              Email
+              Username or email
             </label>
             <input
-              autoComplete="email"
+              autoComplete="username"
               className="form-control"
               id="email"
               name="email"
               onChange={handleChange}
-              placeholder="user@example.com"
+              placeholder="username or user@example.com"
               required
-              type="email"
+              type="text"
               value={form.email}
             />
           </div>
@@ -176,7 +180,7 @@ function Login() {
         </form>
 
         <p className="auth-switch">
-          New to TriFlow? <Link to="/register">Create an account</Link>
+          New to StackFlow? <Link to="/register">Create an account</Link>
         </p>
       </section>
     </main>

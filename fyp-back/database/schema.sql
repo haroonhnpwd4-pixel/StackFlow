@@ -4,9 +4,24 @@ create table if not exists public.users (
     id uuid primary key default gen_random_uuid(),
     name text not null,
     email text not null unique,
-    password_hash text not null,
+    password_hash text,
+    is_verified boolean not null default false,
+    verification_token text,
+    verification_expires_at timestamptz,
+    reset_token text,
+    reset_expires_at timestamptz,
     created_at timestamptz not null default now()
 );
+
+create table if not exists public.user_profile_pictures (
+    user_id uuid primary key references public.users(id) on delete cascade,
+    picture_data text not null,
+    content_type text not null,
+    updated_at timestamptz not null default now()
+);
+
+create unique index if not exists uq_users_name_ci
+    on public.users (lower(btrim(name)));
 
 create table if not exists public.conversations (
     id uuid primary key default gen_random_uuid(),
@@ -149,3 +164,98 @@ create index if not exists idx_usage_logs_user_id on public.usage_logs(user_id);
 create index if not exists idx_meeting_summaries_user_id on public.meeting_summaries(user_id);
 create index if not exists idx_file_chunks_file_id on public.file_chunks(file_id);
 create index if not exists idx_file_chunk_embeddings_chunk_id on public.file_chunk_embeddings(chunk_id);
+
+create table if not exists public.dm_threads (
+    id uuid primary key default gen_random_uuid(),
+    user_a uuid not null references public.users(id) on delete cascade,
+    user_b uuid not null references public.users(id) on delete cascade,
+    created_at timestamptz not null default now(),
+    constraint dm_threads_distinct_users check (user_a <> user_b)
+);
+
+create table if not exists public.dm_thread_visibility (
+    thread_id uuid not null references public.dm_threads(id) on delete cascade,
+    user_id uuid not null references public.users(id) on delete cascade,
+    hidden_at timestamptz,
+    primary key (thread_id, user_id)
+);
+
+create unique index if not exists uq_dm_threads_user_pair
+    on public.dm_threads (least(user_a, user_b), greatest(user_a, user_b));
+
+create table if not exists public.dm_messages (
+    id uuid primary key default gen_random_uuid(),
+    thread_id uuid not null references public.dm_threads(id) on delete cascade,
+    sender_id uuid not null references public.users(id) on delete cascade,
+    content text not null check (char_length(content) between 1 and 4000),
+    attachment_name text,
+    attachment_type text,
+    attachment_size integer check (attachment_size is null or attachment_size >= 0),
+    attachment_path text,
+    voice_duration_seconds integer check (
+        voice_duration_seconds is null or voice_duration_seconds >= 0
+    ),
+    created_at timestamptz not null default now()
+);
+
+alter table public.dm_messages
+    add column if not exists edited_at timestamptz,
+    add column if not exists deleted_for_everyone_at timestamptz,
+    add column if not exists reply_to_id uuid references public.dm_messages(id) on delete set null,
+    add column if not exists forwarded_from_id uuid;
+
+create table if not exists public.dm_message_visibility (
+    message_id uuid not null references public.dm_messages(id) on delete cascade,
+    user_id uuid not null references public.users(id) on delete cascade,
+    deleted_at timestamptz not null default now(),
+    primary key (message_id, user_id)
+);
+
+create index if not exists idx_dm_threads_user_a on public.dm_threads(user_a);
+create index if not exists idx_dm_threads_user_b on public.dm_threads(user_b);
+create index if not exists idx_dm_messages_thread_created
+    on public.dm_messages(thread_id, created_at, id);
+
+create table if not exists public.channels (
+    id uuid primary key default gen_random_uuid(),
+    name text not null unique check (char_length(name) between 2 and 80),
+    description text check (description is null or char_length(description) <= 300),
+    created_by uuid not null references public.users(id) on delete cascade,
+    created_at timestamptz not null default now()
+);
+
+create table if not exists public.channel_messages (
+    id uuid primary key default gen_random_uuid(),
+    channel_id uuid not null references public.channels(id) on delete cascade,
+    sender_id uuid not null references public.users(id) on delete cascade,
+    content text not null check (char_length(content) between 1 and 4000),
+    created_at timestamptz not null default now()
+);
+
+alter table public.channel_messages
+    add column if not exists edited_at timestamptz,
+    add column if not exists deleted_for_everyone_at timestamptz,
+    add column if not exists reply_to_id uuid references public.channel_messages(id) on delete set null,
+    add column if not exists forwarded_from_id uuid;
+
+create table if not exists public.channel_message_visibility (
+    message_id uuid not null references public.channel_messages(id) on delete cascade,
+    user_id uuid not null references public.users(id) on delete cascade,
+    deleted_at timestamptz not null default now(),
+    primary key (message_id, user_id)
+);
+
+create table if not exists public.channel_members (
+    channel_id uuid not null references public.channels(id) on delete cascade,
+    user_id uuid not null references public.users(id) on delete cascade,
+    joined_at timestamptz not null default now(),
+    primary key (channel_id, user_id)
+);
+
+insert into public.channel_members (channel_id, user_id)
+select id, created_by
+from public.channels
+on conflict (channel_id, user_id) do nothing;
+
+create index if not exists idx_channel_messages_channel_created
+    on public.channel_messages(channel_id, created_at, id);

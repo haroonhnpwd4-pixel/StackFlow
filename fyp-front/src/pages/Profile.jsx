@@ -2,7 +2,9 @@ import { Camera, KeyRound, MailQuestion, Save, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import {
   changePassword,
+  deleteProfilePicture,
   requestPasswordReset,
+  updateProfilePicture,
   updateProfile,
 } from '../api/profile.js'
 import ToastMessage from '../components/common/ToastMessage.jsx'
@@ -21,7 +23,7 @@ function getErrorMessage(error, fallback) {
 function Profile() {
   const { updateStoredUser, user } = useAuth()
   const [name, setName] = useState(user?.name || '')
-  const [avatar, setAvatar] = useState(() => localStorage.getItem('devnexus_avatar') || '')
+  const [avatar, setAvatar] = useState(user?.profile_picture || '')
   const [passwords, setPasswords] = useState({
     current_password: '',
     new_password: '',
@@ -86,23 +88,23 @@ function Profile() {
     }
   }
 
-  const handleAvatarChange = (event) => {
+  const handleAvatarChange = async (event) => {
     const file = event.target.files?.[0]
 
     if (!file) {
       return
     }
 
-    const reader = new FileReader()
-    reader.onload = () => {
-      const result = String(reader.result)
-      localStorage.setItem('devnexus_avatar', result)
-      setAvatar(result)
+    setError('')
+    try {
+      const response = await updateProfilePicture(file)
+      setAvatar(response.profile_picture)
+      updateStoredUser({ ...user, profile_picture: response.profile_picture })
       window.dispatchEvent(new Event('devnexus-avatar'))
-      setStatus('Profile picture updated on this device.')
-      setError('')
+      setStatus('Profile picture updated.')
+    } catch (caughtError) {
+      setError(getErrorMessage(caughtError, 'Could not update profile picture.'))
     }
-    reader.readAsDataURL(file)
   }
 
   return (
@@ -128,7 +130,7 @@ function Profile() {
             )}
           </div>
           <div>
-            <h2>{user?.name || 'TriFlow user'}</h2>
+            <h2>{user?.name || 'StackFlow user'}</h2>
             <p>{user?.email || 'Signed in'}</p>
           </div>
         </article>
@@ -244,12 +246,17 @@ function Profile() {
           {avatar && (
             <button
               className="btn btn-outline-primary"
-              onClick={() => {
-                localStorage.removeItem('devnexus_avatar')
-                setAvatar('')
-                window.dispatchEvent(new Event('devnexus-avatar'))
-                setStatus('Profile picture removed from this device.')
-                setError('')
+              onClick={async () => {
+                try {
+                  await deleteProfilePicture()
+                  setAvatar('')
+                  updateStoredUser({ ...user, profile_picture: null })
+                  window.dispatchEvent(new Event('devnexus-avatar'))
+                  setStatus('Profile picture removed.')
+                  setError('')
+                } catch (caughtError) {
+                  setError(getErrorMessage(caughtError, 'Could not remove profile picture.'))
+                }
               }}
               type="button"
             >

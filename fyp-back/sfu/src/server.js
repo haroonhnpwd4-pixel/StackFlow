@@ -26,7 +26,7 @@ if (process.env.DEVNEXUS_JWT_ALGORITHM && process.env.DEVNEXUS_JWT_ALGORITHM !==
 const httpServer = createServer((request, response) => {
   if (request.url === '/health') {
     response.writeHead(200, { 'content-type': 'application/json' })
-    response.end(JSON.stringify({ status: 'ok', service: 'triflow-sfu' }))
+    response.end(JSON.stringify({ status: 'ok', service: 'stackflow-sfu' }))
     return
   }
 
@@ -509,7 +509,7 @@ webSocketServer.on('connection', (socket, request) => {
 })
 
 httpServer.listen(port, '0.0.0.0', () => {
-  console.log(`TriFlow mediasoup SFU listening on port ${port}`)
+  console.log(`StackFlow mediasoup SFU listening on port ${port}`)
 })
 
 async function shutdown() {

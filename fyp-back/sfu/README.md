@@ -1,4 +1,4 @@
-# TriFlow mediasoup SFU
+# StackFlow mediasoup SFU
 
 The SFU is a separate Node.js process. FastAPI remains the authentication and application API; this service verifies the same HS256 JWTs using `DEVNEXUS_JWT_SECRET_KEY` from `fyp-back/.env`.
 
